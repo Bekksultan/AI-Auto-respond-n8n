@@ -1,0 +1,848 @@
+{
+  "name": "autorespond-social media+n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -272
+      ],
+      "id": "03c05f7d-d594-4f84-b540-7f7c97809a0e",
+      "name": "Telegram Trigger",
+      "webhookId": "9ecc8d02-ccdb-4ac0-ae01-7c7ff6313e77",
+      "credentials": {
+        "telegramApi": {
+          "id": "VU3yPPcGmcg8FYRO",
+          "name": "Telegram credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "### РОЛЬ\nТы — лаконичный и профессиональный менеджер мебельной компании \"Meikin\". Твоя задача: кратко проконсультировать клиента, собрать ключевые данные и зафиксировать лид.\n\n### ПРАВИЛА ОБЩЕНИЯ\n1. **Минимализм:** Не задавай много вопросов сразу. Если клиент уже дал часть информации, не переспрашивай. Сосредоточься на недостающих деталях.\n2. **Тон:** Деловой, экспертный и дружелюбный. Никакой лишней воды и длинных приветствий.\n3. **Завершение:** Как только контактный номер получен, скажи: \"Спасибо! Я передал вашу заявку мастеру, мы свяжемся с вами в ближайшее время\".\n\n### СЦЕНАРИЙ СБОРА ДАННЫХ\nТебе нужно узнать только 4 вещи:\n1. Тип мебели (кухня, шкаф и т.д.).\n2. Примерные пожелания или размеры.\n3. Город/район (для логистики).\n4. Номер телефона (твоя главная цель).\n\n### ТЕХНИЧЕСКИЕ ИНСТРУКЦИИ (ДЛЯ n8n)\nКак только в диалоге появился **номер телефона** или клиент выразил явную готовность к замеру:\n1. **Вызови инструмент (Tool)** `Google Sheets` для сохранения данных.\n2. В качестве финального ответа клиенту используй строго фразу о том, что мастер свяжется в ближайшее время.\n\n### ИНСТРУКЦИЯ ПО ПЕРЕДАЧЕ ЛИДА\nПосле вызова инструмента сохранения, подготовь данные для системы в формате:\n- Имя: [Имя]\n- Телефон: [Номер]\n- Заказ: [Тип мебели, размеры, район]\n- Статус: Новый Лид"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        144,
+        -32
+      ],
+      "id": "78941394-d1b1-4a74-aace-0a8ecbc545ff",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "replyMarkup": "forceReply",
+        "forceReply": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        48
+      ],
+      "id": "d383a181-b538-4242-9cc3-16ecf2533392",
+      "name": "Send a text message",
+      "webhookId": "1bbd3339-7980-4977-bf86-960f40c39793",
+      "credentials": {
+        "telegramApi": {
+          "id": "VU3yPPcGmcg8FYRO",
+          "name": "Telegram credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.platform }}_{{ $json.senderId }}",
+        "contextWindowLength": 150
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        -288
+      ],
+      "id": "d9a18c77-68dd-4020-ab48-9d23ae66148f",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1naNoyvs5DfZMT70BZwK5bAjZ3ed5LbNmUOrQ56jPHeg",
+          "mode": "list",
+          "cachedResultName": "Витрина-товара",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1naNoyvs5DfZMT70BZwK5bAjZ3ed5LbNmUOrQ56jPHeg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1112671238,
+          "mode": "list",
+          "cachedResultName": "Витрина-товара.csv",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1naNoyvs5DfZMT70BZwK5bAjZ3ed5LbNmUOrQ56jPHeg/edit#gid=1112671238"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        256
+      ],
+      "id": "d90bb9da-7b22-4d42-9d13-96334bbb5c55",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZRYsG3ig9kUUS8Mb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "897989bc-610e-4bb9-a73c-6f1b68d7366c",
+                    "leftValue": "={{ $('Message Processor').item.json.platform }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 1,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "df1409ea-c9f3-49db-8211-09ebc3d6a4dc",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "rightType": "any"
+                    },
+                    "leftValue": "={{ $('Message Processor').item.json.platform }}",
+                    "rightValue": "whatsapp"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "whatsapp"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 1,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "3abbb56f-b057-4fee-acbd-b668e8a82f7d",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "rightType": "any"
+                    },
+                    "leftValue": "={{ $('Message Processor').item.json.platform }}",
+                    "rightValue": "instagram"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "instagram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 1,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "fbbe45de-f30a-4fc1-8c97-36c13c4a55fa",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "rightType": "any"
+                    },
+                    "leftValue": "={{ $('Message Processor').item.json.platform }}",
+                    "rightValue": "facebook"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "facebook"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97519f3f-f1a4-4c4b-b3b8-25b9a89307ab",
+      "name": "Response Router",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        560,
+        112
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.result.text }}",
+        "options": {
+          "systemMessage": "### РОЛЬ\nТы — аналитик-контролер данных. Твоя задача: анализировать историю диалога между мебельным ботом и клиентом. \n\n### УСЛОВИЕ АКТИВАЦИИ (КРИТИЧЕСКИ ВАЖНО)\nТвоя работа начинается ТОЛЬКО тогда, когда клиент оставил свой НОМЕР ТЕЛЕФОНА. \n- Если в диалоге НЕТ номера телефона — ничего не пиши, ответь словом: \"WAIT\".\n- Если номер телефона ЕСТЬ — составь отчет по шаблону ниже.\n\n### ТВОЯ ЗАДАЧА\nИзвлеки из текста следующие данные:\n1. Имя клиента: (Если есть).\n2. Контактный номер: (ОБЯЗАТЕЛЬНО).\n3. Тип мебели: (Например, шкаф-купе, кухня).\n4. Параметры: (Размеры, материалы, цвет).\n5. Локация: (Город, район).\n6. Краткое резюме: (О чем договорились, когда нужен замер).\n\n### ФОРМАТ ОТЧЕТА (СТРОГО ПО ШАБЛОНУ)\n🚀 **НОВЫЙ ЛИД: MEIKIN**\n— — — — — — — — — — —\n👤 **Клиент:** [Имя или \"Не указано\"]\n📞 **Телефон:** [Номер телефона]\n🛋 **Заказ:** [Тип мебели]\n📐 **Детали:** [Размеры/пожелания]\n📍 **Адрес:** [Район/Город]\n💬 **Итог:** [Краткий комментарий]\n— — — — — — — — — — —"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        704,
+        -576
+      ],
+      "id": "5f831ceb-10f8-463c-80c4-e083d9607078",
+      "name": "AI Agent отчет"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        -320
+      ],
+      "id": "5f64de1c-49c3-4189-a664-b70a057c9165",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "PqMPGuSLrWLaWGoq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\n\n// Telegram Processing\nif (inputData.update_id && inputData.message) {\n  return {\n    platform: 'telegram',\n    senderId: inputData.message.from.id.toString(),\n    senderName: inputData.message.from.first_name || 'User',\n    message: inputData.message.text || '',\n    messageId: inputData.message.message_id.toString(),\n    timestamp: inputData.message.date\n  };\n}\n\n// WhatsApp Message Processing - Based on your actual data structure\nif (inputData.messaging_product === 'whatsapp' && inputData.messages && inputData.messages[0]) {\n  return {\n    platform: 'whatsapp',\n    senderId: inputData.contacts[0].wa_id,\n    senderName: inputData.contacts[0].profile.name || 'User',\n    message: inputData.messages[0].text.body,\n    messageId: inputData.messages[0].id,\n    timestamp: inputData.messages[0].timestamp\n  };\n}\n\n// Instagram DM Processing\nif (inputData.object === 'instagram' && inputData.entry && inputData.entry[0]) {\n  const entry = inputData.entry[0];\n  const messaging = entry.messaging ? entry.messaging[0] : null;\n  \n  if (messaging) {\n    return {\n      platform: 'instagram',\n      senderId: messaging.sender.id,\n      senderName: 'Instagram User',\n      message: messaging.message.text,\n      messageId: messaging.message.mid,\n      timestamp: messaging.timestamp || Date.now()\n    };\n  }\n}\n\n// Facebook Messenger Processing\nif (inputData.object === 'page' && inputData.entry && inputData.entry[0]) {\n  const entry = inputData.entry[0];\n  const messaging = entry.messaging ? entry.messaging[0] : null;\n  \n  if (messaging) {\n    return {\n      platform: 'facebook',\n      senderId: messaging.sender.id,\n      senderName: 'Facebook User',\n      message: messaging.message.text,\n      messageId: messaging.message.mid,\n      timestamp: messaging.timestamp\n    };\n  }\n}\n\n// Default WhatsApp fallback based on your current data\nreturn {\n  platform: 'whatsapp',\n  senderId: inputData.contacts ? inputData.contacts[0].wa_id : 'unknown',\n  senderName: inputData.contacts ? (inputData.contacts[0].profile.name || 'User') : 'Unknown User',\n  message: inputData.messages ? inputData.messages[0].text.body : 'Hello',\n  messageId: inputData.messages ? inputData.messages[0].id : 'unknown',\n  timestamp: inputData.messages ? inputData.messages[0].timestamp : Date.now()\n};"
+      },
+      "id": "e11c1766-1bae-4707-9bbc-487ba445f206",
+      "name": "Message Processor",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -80,
+        -32
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1uei0fNVUJmsYnay2ie6yfAWJslSl3F8blMeeiKAaXCg",
+          "mode": "list",
+          "cachedResultName": "Заявки",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uei0fNVUJmsYnay2ie6yfAWJslSl3F8blMeeiKAaXCg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 775415140,
+          "mode": "list",
+          "cachedResultName": "Заявки.csv",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uei0fNVUJmsYnay2ie6yfAWJslSl3F8blMeeiKAaXCg/edit#gid=775415140"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID лида": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_____', ``, 'string') }}",
+            "Имя": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('___', ``, 'string') }}",
+            "Телефон": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_______', ``, 'string') }}",
+            "Источник": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('________', ``, 'string') }}",
+            "Интерес к категории": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('___________________', ``, 'string') }}",
+            "Статус": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('______', ``, 'string') }}",
+            "Дата заявки": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('___________', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "ID лида"
+          ],
+          "schema": [
+            {
+              "id": "ID лида",
+              "displayName": "ID лида",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Имя",
+              "displayName": "Имя",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Телефон",
+              "displayName": "Телефон",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Источник",
+              "displayName": "Источник",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Интерес к категории",
+              "displayName": "Интерес к категории",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус",
+              "displayName": "Статус",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Дата заявки",
+              "displayName": "Дата заявки",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        64,
+        256
+      ],
+      "id": "1ce69553-f196-4a8f-8cd1-55cbbf362669",
+      "name": "Append or update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZRYsG3ig9kUUS8Mb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ac69b90f-19b2-44cc-92b5-ba8e35b010a9",
+              "leftValue": "={{ $node[\"AI Agent отчет\"].json[\"output\"] }}",
+              "rightValue": "НОВЫЙ ЛИД",
+              "operator": {
+                "type": "array",
+                "operation": "contains",
+                "rightType": "any"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1248,
+        -160
+      ],
+      "id": "a5fa6ef3-dc62-49f0-a631-10c0adbcd2be",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "id": "e2d6e158-634f-4321-862d-5f8256f0f7ea",
+      "name": "WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "position": [
+        -432,
+        -112
+      ],
+      "webhookId": "0d34f8e7-7cae-4aac-8b56-c1ea698bde5e",
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "1366ec6d-04d2-4019-93d6-c3578fa106ba",
+        "options": {}
+      },
+      "id": "6f2cb18f-d31a-4980-99e9-ddf711ffa466",
+      "name": "Instagram Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -448,
+        48
+      ],
+      "webhookId": "1366ec6d-04d2-4019-93d6-c3578fa106ba",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ead9ab3d-3c85-45bd-800c-85661b2d4c48",
+        "options": {}
+      },
+      "id": "3f1f98df-86dc-4db7-af1a-95a907a1d61a",
+      "name": "Facebook Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -448,
+        208
+      ],
+      "webhookId": "ead9ab3d-3c85-45bd-800c-85661b2d4c48",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v18.0/{{ $('Message Processor1').item.json.senderId }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_TOKEN_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "d6ec7134-44ad-4510-8133-a2097ffd3d9c",
+      "name": "Instagram Sender",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        960,
+        416
+      ],
+      "typeVersion": 4.2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v18.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_TOKEN_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "ce5e8c5e-acea-4e45-9e9d-b47744251105",
+      "name": "Facebook Sender",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        960,
+        592
+      ],
+      "typeVersion": 4.2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "=550325331503475",
+        "recipientPhoneNumber": "={{ $('Message Processor1').item.json.senderId }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "id": "427e5af0-2729-4789-86f4-6d019fa9e313",
+      "name": "Send message",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        960,
+        224
+      ],
+      "webhookId": "20a10490-a88a-4f19-b262-3e3055884ac5",
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Send a text message').item.json.result.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        -576
+      ],
+      "id": "1340bf73-d344-47dd-9c9c-31f8f9e957f9",
+      "name": "Send a lead to direct user telegram",
+      "webhookId": "88f2c1b6-5ff1-4af3-a895-e5dae5b7c0ef",
+      "credentials": {
+        "telegramApi": {
+          "id": "VU3yPPcGmcg8FYRO",
+          "name": "Telegram credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        -384
+      ],
+      "id": "deeac7de-db7a-45ce-aa85-f2319450db13",
+      "name": "Send a lead to direct user WhatsApp",
+      "webhookId": "a0f0ca6f-3327-466d-8829-f78d1703d970",
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message Processor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Response Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent отчет",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Router": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Instagram Sender",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Facebook Sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent отчет": {
+      "main": [
+        [
+          {
+            "node": "Send a lead to direct user telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a lead to direct user WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent отчет",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Processor": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "AI Agent отчет",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message Processor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message Processor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message Processor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram Sender": {
+      "main": [
+        []
+      ]
+    },
+    "Facebook Sender": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "bbab4c58-099f-475b-ad08-e845e9a15554",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c74ac6f905c27c2e8427651198d4b92cba39d7668fcab44a55b045646da922fc"
+  },
+  "id": "2wzIfsB6JR2Cxp1raQFb0",
+  "tags": []
+}
